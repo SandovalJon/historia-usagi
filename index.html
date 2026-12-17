@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Una tarde con Usagi 🌙</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --rosa:#ff7eb6; --rosa2:#ffb3d1; --azul:#3b4a8c; --noche:#141430; --noche2:#1e1e42;
+    --crema:#fff6ec; --dorado:#ffd166;
+  }
+  html,body{ height:100%; }
+  body{
+    font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+    background:linear-gradient(180deg,#0d0d24 0%, #1b1b40 55%, #2a2356 100%);
+    color:var(--crema); min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    overflow-x:hidden;
+  }
+  .estrellas{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .estrellas span{ position:absolute; background:#fff; border-radius:50%; opacity:.7; animation:titila 2.6s infinite ease-in-out; }
+  @keyframes titila{ 0%,100%{opacity:.25} 50%{opacity:.9} }
+  .luna{
+    position:fixed; top:18px; right:18px; width:52px; height:52px; border-radius:50%;
+    background:radial-gradient(circle at 38% 35%, #fffbe8, #ffe9a8 55%, #f5d67b);
+    box-shadow:0 0 34px 8px rgba(255,225,150,.45); z-index:1;
+  }
+  header{ z-index:2; text-align:center; padding:20px 14px 6px; max-width:640px; }
+  h1{ font-size:clamp(24px,6vw,38px); color:var(--rosa2); text-shadow:0 2px 14px rgba(255,126,182,.45); letter-spacing:.5px; }
+  .sub{ color:#cfd2ff; font-size:14px; margin-top:4px; }
+  main{ z-index:2; width:100%; max-width:640px; padding:10px 14px 34px; flex:1; display:flex; flex-direction:column; }
+  .afinidad{
+    display:flex; align-items:center; gap:8px; justify-content:center; margin:6px 0 12px; font-size:15px;
+  }
+  .afinidad .corazones{ font-size:19px; letter-spacing:2px; }
+  .tarjeta{
+    background:linear-gradient(180deg, rgba(30,30,66,.92), rgba(20,20,48,.96));
+    border:1px solid rgba(255,179,209,.35); border-radius:20px; overflow:hidden;
+    box-shadow:0 14px 40px rgba(0,0,0,.5);
+  }
+  .foto{ width:100%; aspect-ratio:9/12; max-height:52dvh; object-fit:cover; object-position:top center; display:block; background:#22224d; }
+  .cuerpo{ padding:18px 18px 20px; }
+  .escena-tag{ color:var(--dorado); font-size:12px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+  .texto{ font-size:17px; line-height:1.55; white-space:pre-line; }
+  .habla{ color:var(--rosa2); font-style:italic; }
+  .opciones{ display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+  button.op{
+    font:inherit; text-align:left; cursor:pointer; color:var(--crema);
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,179,209,.4);
+    padding:13px 15px; border-radius:14px; font-size:16px; line-height:1.35;
+    transition:transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  button.op:hover{ background:rgba(255,126,182,.16); border-color:var(--rosa); }
+  button.op:active{ transform:scale(.985); }
+  button.op:disabled{ opacity:.45; cursor:default; }
+  .grande{
+    font:inherit; cursor:pointer; border:none; border-radius:999px; padding:14px 30px;
+    background:linear-gradient(90deg, var(--rosa), #ff9ec7); color:#3a0d26; font-weight:700; font-size:17px;
+    box-shadow:0 8px 24px rgba(255,126,182,.4); transition:transform .08s ease;
+  }
+  .grande:active{ transform:scale(.97); }
+  .centro{ text-align:center; }
+  .reaccion{
+    margin-top:16px; padding:13px 15px; border-left:3px solid var(--dorado);
+    background:rgba(255,209,102,.08); border-radius:0 12px 12px 0; font-size:16px; line-height:1.5; white-space:pre-line;
+    animation:entra .35s ease;
+  }
+  @keyframes entra{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .final-titulo{ font-size:clamp(22px,5.5vw,30px); color:var(--dorado); margin-bottom:10px; }
+  .creditos{ color:#9fa3d8; font-size:13px; text-align:center; padding:0 14px 18px; z-index:2; }
+  .oculto{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="estrellas" id="estrellas"></div>
+<div class="luna"></div>
+
+<header>
+  <h1>🌙 Una tarde con Usagi</h1>
+  <div class="sub">Una historia interactiva de Usagi Tsukino · 5 escenas · 5 finales</div>
+</header>
+
+<main>
+  <div class="afinidad" id="afinidad" style="visibility:hidden">
+    <span>Afinidad</span><span class="corazones" id="corazones">🤍🤍🤍🤍🤍</span><span id="puntos"></span>
+  </div>
+
+  <!-- PORTADA -->
+  <section id="portada" class="tarjeta">
+    <img class="foto" src="img/hoja.jpg" alt="Hoja oficial de Usagi Tsukino">
+    <div class="cuerpo centro">
+      <div class="escena-tag">Tokio · Azabu-Juban · 4:47 p. m.</div>
+      <p class="texto">Acabas de llegar al barrio y la tarde promete.
+En la puerta de los videojuegos Crown, una chica de coletas larguísimas salta de alegría abrazando un peluche de conejo que acaba de ganar.
+
+Es Usagi Tsukino. Y acaba de verte.</p>
+      <div class="opciones">
+        <button class="grande" id="btn-empezar">▶ Empezar la historia</button>
+      </div>
+      <p class="texto" style="font-size:13px;color:#9fa3d8;margin-top:12px">Tus respuestas suman (o restan) afinidad. Hay 5 finales posibles… el mejor no se regala. 🌙</p>
+    </div>
+  </section>
+
+  <!-- ESCENA -->
+  <section id="juego" class="tarjeta oculto">
+    <img class="foto" id="foto" src="" alt="Escena">
+    <div class="cuerpo">
+      <div class="escena-tag" id="tag"></div>
+      <p class="texto" id="texto"></p>
+      <div id="reaccion"></div>
+      <div class="opciones" id="opciones"></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="final" class="tarjeta oculto">
+    <img class="foto" id="foto-final" src="" alt="Final">
+    <div class="cuerpo centro">
+      <div class="escena-tag">Final</div>
+      <div class="final-titulo" id="final-titulo"></div>
+      <p class="texto" id="final-texto" style="text-align:left"></p>
+      <p class="texto" id="final-puntos" style="margin-top:14px;color:#cfd2ff"></p>
+      <div class="opciones">
+        <button class="grande" id="btn-reiniciar">↻ Jugar otra vez</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="creditos">Hecho con 💚 por Dise · Imágenes generadas en Flow · Personaje: Usagi Tsukino</div>
+
+<script>
+const ESCENAS = [
+  {
+    img:"img/escena1.jpg", tag:"Escena 1 · Los videojuegos Crown",
+    texto:`Usagi abraza el peluche como si fuera un trofeo olímpico.
+—«¡Lo gané! ¡Por fin la garra me hizo caso!» —dice, y al verte se le ilumina la cara—. «Oye… tú no eres de por aquí, ¿verdad? Se te nota en la cara de turista. ¡Perfecto! Hoy ando de buenas: ¿quieres que te enseñe el barrio?»`,
+    opciones:[
+      {t:"«Claro. Con una guía que gana peluches así, imposible perderse.»", p:2, r:"Usagi suelta una carcajada y te agarra la manga.\n—«¡Esa es la actitud! Vamos, que el barrio no se recorre solo.»"},
+      {t:"«Va. Pero el próximo peluche lo gano yo.»", p:1, r:"—«¿Ah, sí?» —entrecierra los ojos, competitiva—. «Acepto el reto. El que pierda invita el postre.»"},
+      {t:"«Solo si no tardas mucho, tengo prisa.»", p:0, r:"Su sonrisa se apaga un poquito.\n—«Ah… bueno, será rapidito entonces.» Aprieta el peluche contra el pecho."},
+      {t:"«¿Enseñarme tú? Si casi pierdes contra una máquina de garra.»", p:-1, r:"—«¡Oye!» —infla las mejillas, ofendidísima—. «¡La garra es el jefe final de este lugar, para que sepas!» Se cruza de brazos."},
+      {t:"Aceptas sin decir nada y la sigues.", p:1, r:"—«¿Callado y obediente? Me agrada» —ríe—. «Vamos, primero lo primero: ¡el postre de la victoria!»"}
+    ]
+  },
+  {
+    img:"img/escena2.jpg", tag:"Escena 2 · El café de la esquina",
+    texto:`Frente a ella hay un parfait de fresa casi tan grande como su cabeza. Da la primera cucharada y pone cara de estar en el cielo.
+—«Mi sueño es simple: comer rico, dormir hasta tarde y que nadie me regañe» —confiesa—. «¿Cuál es el tuyo? Y no vale decir "no sé".»`,
+    opciones:[
+      {t:"«Que los días buenos como este no se acaben nunca.»", p:2, r:"Se queda con la cuchara a medio camino, sorprendida… y sonríe despacio.\n—«Vaya. Eso… eso suena bonito. Brindemos con parfait por eso.»"},
+      {t:"«Viajar sin rumbo y coleccionar tardes como esta.»", p:1, r:"—«¡Eso es trampa, es casi mi sueño con mochila!» —ríe—. «Pero te lo acepto. Suena a buena vida.»"},
+      {t:"«Ser rico. Sin vueltas.»", p:0, r:"—«Sincero, eso sí» —se encoge de hombros y sigue con el parfait—. «Yo con que alcance para postre diario me conformo.»"},
+      {t:"«Los sueños son para los que duermen. Yo prefiero la realidad.»", p:-1, r:"—«Uf, qué serio» —hace una mueca—. «La realidad sin sueños es como un parfait sin fresa: se puede, pero qué triste.»"},
+      {t:"«Todavía lo estoy buscando. Hoy, por lo pronto, lo paso contigo.»", p:2, r:"Se sonroja hasta las orejas y esconde la cara tras el vaso.\n—«N-no digas esas cosas tan de pronto…» Pero se le escapa la sonrisa."}
+    ]
+  },
+  {
+    img:"img/escena4.jpg", tag:"Escena 3 · El parque, entre pétalos",
+    texto:`El viento mueve los cerezos y los pétalos caen como nieve rosa. Usagi camina más despacio que de costumbre, mirando el suelo.
+—«A veces siento que cargo cosas muy pesadas para alguien de mi edad» —dice bajito—. «Y que si un día fallo… mucha gente sale lastimada. ¿Tú nunca sientes algo así?»`,
+    opciones:[
+      {t:"«Sí. Y aprendí que no hay que cargarlo solo: para eso están las personas que te quieren.»", p:2, r:"Se detiene. Un pétalo le cae en el pelo y ni lo nota.\n—«…Gracias. Nadie me lo había dicho así, tan simple.» Te sonríe con los ojos brillosos."},
+      {t:"«Cuando algo pesa, lo comparto. Hoy, si quieres, peso la mitad de lo tuyo.»", p:2, r:"—«¿La mitad?» —ríe bajito, secándose una lágrima antes de que caiga—. «Es mucho peso, ¿eh? Pero… acepto el trato.»"},
+      {t:"«Todos cargamos algo. Toca aguantar.»", p:0, r:"—«Sí… supongo» —suspira y patea una piedrita—. «Aguantar es mi especialidad, aunque no lo parezca.»"},
+      {t:"«Suena a que exageras. Eres una estudiante, ¿qué tan pesado puede ser?»", p:-1, r:"Su expresión se cierra de golpe.\n—«Tienes razón, qué tonta» —fuerza una risa que no llega a los ojos y apura el paso."},
+      {t:"Te quedas a su lado, en silencio, caminando a su ritmo.", p:1, r:"No dices nada. Ella tampoco. Pero al rato su mano roza la tuya al caminar, y ya no camina mirando el suelo."}
+    ]
+  },
+  {
+    img:"img/escena3.jpg", tag:"Escena 4 · La azotea al anochecer",
+    texto:`Suben a una azotea a ver el atardecer. El cielo se tiñe de naranja y morado, y Usagi apoya los brazos en el barandal, seria por primera vez en todo el día.
+—«Si tuvieras que elegir entre una vida normal y tranquila… o una vida protegiendo a los que amas, con todo lo que duele —dice sin mirarte—. ¿Cuál elegirías?»`,
+    opciones:[
+      {t:"«Proteger. La tranquilidad sin las personas que amo no vale nada.»", p:2, r:"Por fin te mira. Y en sus ojos hay algo enorme: alivio, reconocimiento.\n—«…Yo elegí lo mismo. Aunque a veces tenga miedo.»"},
+      {t:"«Tener miedo está bien. Lo importante es no rendirse.»", p:2, r:"—«¿Sabes?» —dice despacio—. «Prefiero tener miedo acompañada que estar tranquila sola. Siempre lo he pensado.» Te dedica la sonrisa más honesta del día."},
+      {t:"«La vida tranquila. Cada quien que se proteja solo.»", p:-1, r:"—«Ya veo» —asiente despacio y vuelve a mirar la ciudad—. «Hay gente que piensa así. Yo… no puedo.» El silencio se hace largo."},
+      {t:"«Depende del día, la verdad.»", p:0, r:"—«Jaja, honesto» —sonríe a medias—. «Yo también tengo días así. Pero cuando importa… siempre elijo lo mismo.»"},
+      {t:"«No lo sé. Pero si un día me toca elegir, quiero elegir como tú.»", p:1, r:"—«¿Como yo?» —se ríe, nerviosa y halagada—. «Si supieras lo llorona que soy, no dirías eso. Pero gracias.»"}
+    ]
+  },
+  {
+    img:"img/escena5.jpg", tag:"Escena 5 · Bajo la luna llena",
+    texto:`La luna llena se alza enorme sobre Tokio. Usagi está junto a ti, bañada en su luz, con el peluche bajo el brazo y una expresión que no le habías visto: tranquila, segura, luminosa.
+—«Hoy fue un gran día» —dice—. «Y gran parte fue por ti. Antes de que te vayas… ¿me dices una última cosa? De verdad, sin bromas.»`,
+    opciones:[
+      {t:"«Donde sea que vayas, y pese lo que pese… no vas a estar sola. Cuentas conmigo.»", p:2, r:"Sus ojos se llenan de luz de luna.\n—«Eso… es lo más bonito que me han dicho en mucho tiempo. Lo voy a guardar aquí» —se toca el pecho, sobre el corazón— «junto a todo lo que protejo.»"},
+      {t:"«Gracias por enseñarme tu barrio. Pero sobre todo, por confiar en mí.»", p:1, r:"—«Gracias a ti por escuchar de verdad» —dice, y te tiende el peluche—. «Toma. Para que no te olvides de hoy.»"},
+      {t:"«Nos vemos por ahí, supongo.»", p:0, r:"—«Sí… nos vemos» —sonríe con educación y abraza más fuerte el peluche—. «Cuídate.»"},
+      {t:"«Que ya es tarde y mañana madrugo.»", p:-1, r:"—«Ah… claro» —la luz de su cara se apaga un poco—. «Perdón por entretenerte tanto.» Se despide con la mano, rápido."},
+      {t:"«Que esta no va a ser la última tarde. Voy a volver.»", p:2, r:"—«¿Lo prometes?» —levanta el meñique, seria como una niña y firme como una guardiana—. «Porque yo sí voy a estar esperando. Y la luna de testigo.»"}
+    ]
+  }
+];
+
+const FINALES = [
+  { min:9, img:"img/escena5.jpg", titulo:"🌙 Final legendario — «La luna de testigo»",
+    texto:`Entrelazan los meñiques bajo la luna llena, y ella ríe con esa risa que le ilumina hasta el pelo.
+—«Trato hecho. Y yo nunca rompo una promesa.»
+Camina de espaldas unos pasos, sin dejar de mirarte, y por un segundo —solo un segundo— la luz de la luna la envuelve como un manto de plata y parece mucho más que una estudiante de Azabu-Juban.
+Parece una leyenda. Y te eligió a ti para compartir su tarde.` },
+  { min:7, img:"img/escena5.jpg", titulo:"💖 Final romántico — «Bajo la misma luna»",
+    texto:`Se despiden despacio, ninguno de los dos con prisa de verdad.
+—«Oye…» —dice ya en la esquina, girándose una última vez—. «La próxima vez que vengas al barrio, pregunta por mí. Pregunta en los videojuegos: ahí todos me conocen.»
+Te guiña un ojo, y la luna la sigue calle abajo como si fuera suya.` },
+  { min:4, img:"img/escena4.jpg", titulo:"🌸 Final amistoso — «Entre pétalos»",
+    texto:`—«¡Fue un buen día!» —dice estirándose, ya en la puerta de su calle—. «Si vuelves por el barrio, te invito yo el parfait. Y a ver si ahora sí me ganas ese peluche.»
+Se va saltando de baldosa en baldosa, tarareando. No fue una tarde cualquiera: fue el comienzo de una amistad de las buenas.` },
+  { min:1, img:"img/escena2.jpg", titulo:"☁️ Final distante — «Casi»",
+    texto:`La despedida es breve y correcta, como entre conocidos.
+—«Bueno… gracias por la compañía» —dice, y se aleja abrazando su peluche.
+Te quedas con la sensación de que la tarde pudo ser otra cosa. De que había una puerta ahí, entre el parfait y los pétalos, y no la abriste del todo.` },
+  { min:-99, img:"img/escena1.jpg", titulo:"🌧️ Final frío — «La luna se escondió»",
+    texto:`—«Perdón, creo que ya me tengo que ir» —dice de pronto, mirando cualquier cosa menos a ti.
+Se pierde entre la gente de la estación con el peluche apretado contra el pecho. Una nube tapa la luna.
+Hay tardes que no se repiten. Y personas que, si no las escuchas a tiempo, tampoco.` }
+];
+
+let puntos = 0, paso = 0;
+const $ = id => document.getElementById(id);
+
+// estrellas de fondo
+(() => {
+  const c = $("estrellas");
+  for (let i=0;i<70;i++){
+    const s=document.createElement("span");
+    const sz = Math.random()*2.2+0.8;
+    s.style.width=s.style.height=sz+"px";
+    s.style.left=Math.random()*100+"%";
+    s.style.top=Math.random()*100+"%";
+    s.style.animationDelay=(Math.random()*2.6)+"s";
+    c.appendChild(s);
+  }
+})();
+
+function pintarCorazones(){
+  const llenos = Math.max(0, Math.min(5, Math.round(puntos/2)));
+  $("corazones").textContent = "💗".repeat(llenos) + "🤍".repeat(5-llenos);
+  $("puntos").textContent = "("+puntos+" pts)";
+}
+
+function mostrarEscena(){
+  const e = ESCENAS[paso];
+  $("foto").src = e.img;
+  $("tag").textContent = e.tag;
+  $("texto").textContent = e.texto;
+  $("reaccion").innerHTML = "";
+  const cont = $("opciones"); cont.innerHTML = "";
+  e.opciones.forEach(op => {
+    const b = document.createElement("button");
+    b.className = "op"; b.textContent = op.t;
+    b.onclick = () => elegir(op, cont);
+    cont.appendChild(b);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function elegir(op, cont){
+  puntos += op.p;
+  pintarCorazones();
+  [...cont.children].forEach(b => b.disabled = true);
+  const r = document.createElement("div");
+  r.className = "reaccion"; r.textContent = op.r;
+  $("reaccion").appendChild(r);
+  const b = document.createElement("button");
+  b.className = "op"; b.style.textAlign = "center"; b.style.fontWeight = "700";
+  b.textContent = paso < ESCENAS.length-1 ? "Continuar ▶" : "Ver el final 🌙";
+  b.onclick = () => { paso++; paso < ESCENAS.length ? mostrarEscena() : mostrarFinal(); };
+  $("reaccion").appendChild(document.createElement("div")).appendChild(b).parentElement.style.marginTop="12px";
+}
+
+function mostrarFinal(){
+  const f = FINALES.find(x => puntos >= x.min);
+  $("juego").classList.add("oculto");
+  $("final").classList.remove("oculto");
+  $("foto-final").src = f.img;
+  $("final-titulo").textContent = f.titulo;
+  $("final-texto").textContent = f.texto;
+  $("final-puntos").textContent = "Afinidad final: "+puntos+" de 10 puntos posibles · Final "+(FINALES.indexOf(f)+1)+" de 5";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("btn-empezar").onclick = () => {
+  $("portada").classList.add("oculto");
+  $("juego").classList.remove("oculto");
+  $("afinidad").style.visibility = "visible";
+  pintarCorazones();
+  mostrarEscena();
+};
+$("btn-reiniciar").onclick = () => {
+  puntos = 0; paso = 0;
+  $("final").classList.add("oculto");
+  $("juego").classList.remove("oculto");
+  pintarCorazones();
+  mostrarEscena();
+};
+</script>
+</body>
+</html>
